@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640">
+  <style>
+    text { font-family: 'Instrument Sans Variable', 'Instrument Sans', 'Arial Narrow', Arial, sans-serif; fill: #2a1c14; }
+    .title { font-size: 88px; font-weight: 680; font-stretch: 80%; letter-spacing: -2.5px; }
+    .name { font-size: 28px; font-weight: 650; font-stretch: 80%; }
+    .value { font-size: 28px; font-weight: 650; font-stretch: 80%; font-variant-numeric: tabular-nums; }
+    .note { font-size: 20px; font-weight: 500; fill: #74655a; }
+  </style>
+  <rect width="1280" height="640" fill="#f3ede3" />
+  <text class="title" x="72" y="138">Milk in the coffee now,</text>
+  <text class="title" x="72" y="228">or just before you drink it?</text>
+
+  <!-- Bar lengths are temperatures at the first sip at default settings, 30 px per degree above 40 °C (npm run measure). -->
+  <g transform="translate(72 310)">
+    <text class="name" x="0" y="26">Milk straight away</text>
+    <rect x="330" y="4" width="447" height="30" rx="15" fill="#7a4a2b" />
+    <text class="value" x="795" y="28">54.9 °C</text>
+
+    <text class="name" x="0" y="96">Milk part-way</text>
+    <rect x="330" y="74" width="408" height="30" rx="15" fill="#2a1c14" />
+    <text class="value" x="756" y="98">53.6 °C</text>
+
+    <text class="name" x="0" y="166">Milk just before drinking</text>
+    <rect x="330" y="144" width="339" height="30" rx="15" fill="#2a1c14" />
+    <text class="value" x="687" y="168">51.3 °C</text>
+  </g>
+
+  <!-- The milk drop is the one cool note, as on the page. -->
+  <path d="M1128 318c34 38 42 62 42 80a42 42 0 0 1-84 0c0-18 8-42 42-80z" fill="#4f86b4" />
+
+  <text class="note" x="72" y="582">At the first sip, ten minutes after pouring. 250 ml at 85 °C, 40 ml of fridge-cold milk, a ceramic mug.</text>
+</svg>
