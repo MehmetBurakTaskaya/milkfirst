@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Milkfirst: milk in the coffee now, or just before you drink it?</title>
+    <meta
+      name="description"
+      content="Three identical cups of coffee cooling side by side. One gets its milk at once, one at the last moment, one in between. See which is hottest at the first sip, and why."
+    />
+    <meta name="author" content="Mehmet Burak Taşkaya" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:title" content="Milk in the coffee now, or just before you drink it?" />
+    <meta
+      property="og:description"
+      content="Three identical cups, three moments for the milk, one first sip. An interactive cooling model with evaporation, convection and radiation kept apart."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:image"
+      content="https://mehmetburaktaskaya.github.io/milkfirst/social-preview.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script>
+      // The theme is set before first paint, so a dark-mode visitor never gets a flash of light.
+      (function () {
+        var stored = null;
+        try {
+          stored = localStorage.getItem('theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = stored || (dark ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#stage">Skip to the simulation</a>
+
+    <header class="masthead">
+      <div class="masthead-text">
+        <h1>Milk in the coffee now, or just before you drink it?</h1>
+        <p class="deck">
+          Three identical cups, poured at the same moment and left to cool side by side. The only
+          thing that differs is when the milk goes in. Which one is hottest when you finally get
+          round to drinking it?
+        </p>
+      </div>
+      <button class="quiet" id="theme-toggle" type="button" aria-label="Switch colour theme">
+        <span id="theme-label">Dark</span>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Simulation">
+        <div class="transport">
+          <button class="primary" id="play" type="button" aria-keyshortcuts="Space">Pause</button>
+          <button id="restart" type="button" aria-keyshortcuts="R">Pour again</button>
+          <button id="skip" type="button" aria-keyshortcuts="S">Skip to the end</button>
+
+          <div class="stepper" role="group" aria-label="Time scale">
+            <button id="slower" type="button" aria-label="Slower" aria-keyshortcuts="[">−</button>
+            <output id="speed" aria-live="off">40×</output>
+            <button id="faster" type="button" aria-label="Faster" aria-keyshortcuts="]">+</button>
+          </div>
+
+          <p class="cup-clock">
+            <span class="visually-hidden">Time since pouring</span><output id="clock">0:00</output>
+          </p>
+        </div>
+
+        <div id="film">
+          <div class="chart-wrap">
+            <canvas
+              id="chart"
+              tabindex="0"
+              role="slider"
+              aria-label="First sip, in minutes after pouring"
+              aria-valuemin="1"
+              aria-valuemax="30"
+            ></canvas>
+          </div>
+          <div id="lanes"></div>
+        </div>
+
+        <div class="verdict" id="verdict" aria-live="polite">
+          <p class="verdict-line" id="verdict-line"></p>
+          <p class="verdict-detail" id="verdict-detail"></p>
+        </div>
+
+        <div class="models" id="models-wrap">
+          <table class="models-table" id="models">
+            <caption>
+              Temperature at the first sip, by how the cooling is modelled
+            </caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="tries" aria-label="Setups to try">
+          <span class="tries-label">Try</span>
+          <button type="button" data-preset="default">The default three</button>
+          <button type="button" data-preset="steamed">Steamed milk</button>
+          <button type="button" data-preset="takeaway">Paper cup with a lid</button>
+          <button type="button" data-preset="hurry">Two minutes</button>
+          <button type="button" data-preset="forgotten">Forgotten for 25 minutes</button>
+          <button type="button" data-preset="tricks">Lid, warm cup or milk first</button>
+          <button type="button" data-preset="jug">Milk left out, tumbler shut</button>
+          <button type="button" data-preset="textbook">The textbook exercise</button>
+        </div>
+
+        <div class="legend" aria-label="Legend">
+          <ul>
+            <li><span class="swatch" data-channel="evaporation"></span>Evaporation</li>
+            <li><span class="swatch" data-channel="convection"></span>Convection</li>
+            <li><span class="swatch" data-channel="radiation"></span>Radiation</li>
+            <li><span class="swatch" data-channel="wall"></span>Into the cup wall</li>
+            <li><span class="swatch" data-channel="milk"></span>Into warming the milk</li>
+          </ul>
+          <p>
+            Each bar is the heat the coffee has given up so far, split by where it went, on one
+            scale for all three cups. It stops growing at the first sip. On the chart, a drop marks
+            the moment the milk goes in, the shaded band is 55 to 65 °C, and the marker for the
+            first sip can be dragged. Steam is drawn in proportion to how fast the cup is losing
+            water.
+          </p>
+        </div>
+      </section>
+
+      <aside class="settings" aria-label="Settings">
+        <details id="settings-details">
+          <summary>Settings</summary>
+          <form id="settings" onsubmit="return false;"></form>
+          <div class="settings-actions">
+            <button id="copy-link" type="button">Copy link to this setup</button>
+            <button id="reset" type="button">Reset settings</button>
+            <button id="shortcuts-open" type="button" aria-keyshortcuts="?">
+              Keyboard shortcuts
+            </button>
+          </div>
+        </details>
+      </aside>
+
+      <section class="panel map" id="map" aria-labelledby="map-title">
+        <div class="panel-head">
+          <h2 id="map-title">Where milk first wins, and where it does not</h2>
+          <p>
+            One setup proves little, so here is every wait from a quarter of a minute to half an
+            hour against
+            <span id="map-against">every milk temperature from 0 to 70 °C</span>. Each cell compares
+            two cups at the settings above: milk straight away and milk at the last moment. Brown
+            means the early milk gives the hotter drink, blue that it pays to wait.
+          </p>
+        </div>
+        <div class="map-controls">
+          <div class="segmented" role="group" aria-label="Vertical axis of the map">
+            <button type="button" data-axis="milkTemp" aria-pressed="true">Milk temperature</button>
+            <button type="button" data-axis="milkVolume" aria-pressed="false">Milk amount</button>
+          </div>
+          <p id="map-status" role="status"></p>
+        </div>
+        <canvas id="map-canvas" role="img" aria-label="Map of the advantage of milk first"></canvas>
+        <div class="map-foot">
+          <div class="map-scale">
+            <canvas id="map-scale" aria-hidden="true"></canvas>
+            <p>
+              <span>milk last is hotter</span
+              ><span>milk first is hotter, by this many degrees</span>
+            </p>
+          </div>
+          <p id="map-read"></p>
+        </div>
+        <p class="map-summary" id="map-summary"></p>
+      </section>
+
+      <section class="panel how" aria-labelledby="how-title">
+        <h2 id="how-title">How it works</h2>
+        <div class="prose">
+          <div>
+            <h3>Two lumps and three ways out</h3>
+            <p>
+              The drink is one lump with a single temperature <var>T</var>, the cup wall another
+              with <var>T</var><sub>w</sub>. Heat leaves the drink through its open surface
+              <var>A</var><sub>s</sub> and into the wall; the wall passes it on to the room over its
+              outside <var>A</var><sub>w</sub>.
+            </p>
+            <p class="equation">
+              <var>C</var> d<var>T</var>/d<var>t</var> = −<var>A</var><sub>s</sub> (<var>q</var
+              ><sub>evap</sub> + <var>q</var><sub>conv</sub> + <var>q</var><sub>rad</sub>) −
+              <var>G</var><sub>in</sub> (<var>T</var> − <var>T</var><sub>w</sub>)
+            </p>
+            <p class="equation">
+              <var>C</var><sub>w</sub> d<var>T</var><sub>w</sub>/d<var>t</var> = <var>G</var
+              ><sub>in</sub> (<var>T</var> − <var>T</var><sub>w</sub>) − <var>A</var
+              ><sub>w</sub> (<var>q</var><sub>conv</sub> + <var>q</var><sub>rad</sub>)<sub
+                >wall</sub
+              >
+            </p>
+            <p>
+              <var>C</var> is the heat capacity of whatever is in the cup. Milk is added by
+              balancing enthalpy, which is the only thing that happens in an instant:
+            </p>
+            <p class="equation">
+              <var>T</var> ← (<var>C</var><sub>c</sub> <var>T</var> + <var>C</var><sub>m</sub>
+              <var>T</var><sub>m</sub>) / (<var>C</var><sub>c</sub> + <var>C</var><sub>m</sub>)
+            </p>
+            <h3>Evaporation</h3>
+            <p>
+              For a hot open cup this is the largest term by far. The air at the surface is
+              saturated with vapour, the room is not, and the difference drives a flow of water out
+              of the cup that takes its latent heat along:
+            </p>
+            <p class="equation">
+              <var>q</var><sub>evap</sub> = <var>h</var><sub>fg</sub> · <var>ρ</var> <var>h</var
+              ><sub>m</sub> · ln(1 + <var>B</var>), &nbsp; <var>B</var> = (<var>Y</var
+              ><sub>s</sub> − <var>Y</var><sub>room</sub>) / (1 − <var>Y</var><sub>s</sub>)
+            </p>
+            <p>
+              <var>Y</var> is the mass fraction of vapour, from the saturation pressure of water
+              (Antoine equation) at the surface and at 50% humidity in the room. The saturation
+              pressure roughly doubles every 15 degrees, which is why this term is so sensitive to
+              temperature. The mass transfer coefficient <var>h</var><sub>m</sub> comes from the
+              same correlation as convection, with the Schmidt number in place of the Prandtl
+              number.
+            </p>
+            <h3>Convection</h3>
+            <p>
+              Over the surface, natural convection above a warm horizontal plate:
+              <var>Nu</var> = 0.54 <var>Ra</var><sup>1/4</sup>, with the plate’s area divided by its
+              perimeter as the length. The buoyancy is computed from the density of the moist air,
+              because water vapour is lighter than air and helps the plume along. Down the outside
+              of the wall, the Churchill–Chu correlation for a vertical surface. A draught adds a
+              forced term to each (flat plate over the top, Churchill–Bernstein cylinder round the
+              side), blended as (<var>h</var><sub>n</sub>³ + <var>h</var
+              ><sub>f</sub>³)<sup>1/3</sup>.
+            </p>
+            <h3>Radiation</h3>
+            <p class="equation">
+              <var>q</var><sub>rad</sub> = <var>ε</var> <var>σ</var> (<var>T</var><sup>4</sup> −
+              <var>T</var><sub>room</sub><sup>4</sup>)
+            </p>
+            <p>
+              with temperatures in kelvin. The emissivity is 0.95 for the drink, black or white. A
+              cup at 60 °C glows at wavelengths around nine micrometres, where water absorbs and
+              emits almost perfectly whatever colour it has to the eye. The argument that black
+              coffee radiates more than white does not survive this, so the model does not use it.
+            </p>
+            <h3>The cool skin</h3>
+            <p>
+              Evaporation takes its heat from the top fraction of a millimetre, and the liquid
+              underneath has to bring more up. The surface therefore sits a few degrees below the
+              rest of the cup, and all three surface terms are evaluated at that lower temperature
+              <var>T</var><sub>s</sub>, found from
+            </p>
+            <p class="equation">
+              <var>K</var> (<var>T</var> − <var>T</var><sub>s</sub>)<sup>4/3</sup> = <var>q</var
+              ><sub>evap</sub> + <var>q</var><sub>conv</sub> + <var>q</var><sub>rad</sub>
+            </p>
+            <p id="skin-note"></p>
+          </div>
+          <div>
+            <h3>The cup</h3>
+            <table class="layout-table" id="cup-table">
+              <thead>
+                <tr>
+                  <th>Cup</th>
+                  <td>Wall</td>
+                  <td>Holds</td>
+                  <td>Lets through</td>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+            <p>
+              These are typical figures, not measurements of any particular cup. A lid stops
+              evaporation altogether and leaves a dry surface that loses heat by convection and
+              radiation only. A pre-warmed cup starts with its wall at 60 °C instead of room
+              temperature. Stirring removes the cool skin.
+            </p>
+            <h3>Newton’s law of cooling</h3>
+            <p>
+              The schoolbook model has one term: the drink loses heat in proportion to how much
+              warmer it is than the room.
+            </p>
+            <p class="equation">
+              d<var>T</var>/d<var>t</var> = −<var>k</var> (<var>T</var> − <var>T</var
+              ><sub>room</sub>)
+            </p>
+            <p>
+              It can be switched on in the settings, in two flavours. Either <var>k</var> stays the
+              same once the milk is in, which is how the exercise is usually set, or the loss per
+              degree <var>k</var><var>C</var> stays the same and the larger drink cools more slowly.
+              With <var>f</var> the coffee’s share of the heat capacity, and <var>x</var> meaning
+              degrees above room temperature, a wait of <var>t</var> gives
+            </p>
+            <p class="equation">
+              first − last = (1 − <var>f</var>) (<var>T</var><sub>room</sub> − <var>T</var
+              ><sub>m</sub>) (1 − e<sup>−<var>k</var><var>t</var></sup
+              >)
+            </p>
+            <p>
+              for the same <var>k</var>. So in the textbook version milk first wins exactly when the
+              milk is colder than the room, never by more than (1 − <var>f</var>) times that
+              difference, and milk at room temperature makes no difference at all. With the same
+              loss per degree there is a second, larger term from the extra heat capacity:
+            </p>
+            <p class="equation">
+              first − last = <var>f</var> <var>x</var><sub>0</sub> (e<sup
+                >−<var>f</var><var>k</var><var>t</var></sup
+              >
+              − e<sup>−<var>k</var><var>t</var></sup
+              >) − (1 − <var>f</var>) <var>x</var><sub>m</sub> (1 − e<sup
+                >−<var>f</var><var>k</var><var>t</var></sup
+              >)
+            </p>
+            <p id="fit-note"></p>
+            <h3>What this leaves out</h3>
+            <p>
+              Each lump has one temperature, so there is no hot core and cool rim, and a thick mug
+              warms through all at once. The few grams that evaporate are counted but stay in the
+              heat capacity. The base of the cup loses nothing to the table. Air properties are
+              fixed at one temperature, the humidity at 50%. Nobody drinks: the cup stays full until
+              the first sip and the chart simply carries on after it.
+            </p>
+            <h3>How to read the numbers</h3>
+            <p>
+              As differences, not as forecasts. The absolute temperatures depend on coefficients
+              that are good to perhaps a fifth; the gap between two cups that share all of them is
+              much better behaved. The comfortable band is a convention as well: studies of what
+              people choose centre near 60 °C, with a wide spread.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <p>
+        Made by
+        <a href="https://github.com/MehmetBurakTaskaya" rel="author">Mehmet Burak Taşkaya</a>. One
+        of a few small simulations of everyday questions.
+        <a href="https://github.com/MehmetBurakTaskaya/milkfirst">Source on GitHub</a>, MIT
+        licensed.
+      </p>
+    </footer>
+
+    <dialog id="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <div>
+          <dt><kbd>Space</kbd></dt>
+          <dd>Play or pause</dd>
+        </div>
+        <div>
+          <dt><kbd>R</kbd></dt>
+          <dd>Pour again</dd>
+        </div>
+        <div>
+          <dt><kbd>S</kbd></dt>
+          <dd>Skip to the end</dd>
+        </div>
+        <div>
+          <dt><kbd>←</kbd> <kbd>→</kbd></dt>
+          <dd>First sip earlier, later</dd>
+        </div>
+        <div>
+          <dt><kbd>[</kbd> <kbd>]</kbd></dt>
+          <dd>Slower, faster</dd>
+        </div>
+        <div>
+          <dt><kbd>M</kbd></dt>
+          <dd>Next cooling model</dd>
+        </div>
+        <div>
+          <dt><kbd>T</kbd></dt>
+          <dd>Light or dark theme</dd>
+        </div>
+        <div>
+          <dt><kbd>?</kbd></dt>
+          <dd>This list</dd>
+        </div>
+      </dl>
+      <form method="dialog">
+        <button class="primary" type="submit">Close</button>
+      </form>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
