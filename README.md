@@ -277,13 +277,17 @@ If you use this repository — its code, its figures, its numbers or its finding
 **To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
 
 ```
-Mehmet Burak Taşkaya. Milkfirst: should the milk go into the coffee now, or just before you drink it? 2026. https://mehmetburaktaskaya.github.io/milkfirst/
+Mehmet Burak Taşkaya. Milkfirst: should the milk go into the coffee now, or
+just before you drink it? 2026.
+https://mehmetburaktaskaya.github.io/milkfirst/
+ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
 @software{taskaya2026milkfirst,
   author = {Taşkaya, Mehmet Burak},
-  title  = {Milkfirst: should the milk go into the coffee now, or just before you drink it?},
+  title  = {Milkfirst: should the milk go into the coffee now, or just
+            before you drink it?},
   year   = {2026},
   url    = {https://mehmetburaktaskaya.github.io/milkfirst/}
 }
