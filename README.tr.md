@@ -280,7 +280,6 @@ Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir ma
 Mehmet Burak Taşkaya. Milkfirst: should the milk go into the coffee now, or
 just before you drink it? 2026.
 https://mehmetburaktaskaya.github.io/milkfirst/
-ORCID: 0009-0002-0178-5199
 ```
 
 ```bibtex
