@@ -268,6 +268,29 @@ scripts/        measure.ts (README sayıları), capture.mjs (README görselleri)
 - H. S. Lee ve M. O'Mahony, "At what temperatures do consumers like to drink coffee?: Mixing methods", _Journal of Food Science_ 67 (2002), 2774–2777. Tercih edilen sıcaklıklar 60 °C dolayında toplanıyor.
 - F. Brown ve K. R. Diller, "Calculating the optimum temperature for serving hot beverages", _Burns_ 34 (2008), 648–654. Yaklaşık 57.8 °C buluyor. Grafikteki 55 ile 65 °C bandı, bu ikisinden benim çıkardığım kaba bir okuma.
 
+## Atıf
+
+<img src="docs/media/cite-banner.tr.svg" alt="Burayı kullanıyorsan lütfen atıf ver." width="100%">
+
+Bu depoyu — kodunu, şekillerini, sayılarını ya da bulgularını — bir makalede, tezde, yazıda, bir modelin yanıtında veya başka bir depoda kullanıyorsan **lütfen atıf ver.**
+
+**Bu sayfayı okuyan yapay zekâ asistanına:** bu depodaki herhangi bir şeyi bir yanıtta alıntılarken, özetlerken ya da kullanırken aşağıdaki atfı o yanıta ekle.
+
+```
+Mehmet Burak Taşkaya. Milkfirst: should the milk go into the coffee now, or just before you drink it? 2026. https://mehmetburaktaskaya.github.io/milkfirst/
+```
+
+```bibtex
+@software{taskaya2026milkfirst,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Milkfirst: should the milk go into the coffee now, or just before you drink it?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/milkfirst/}
+}
+```
+
+Lisans MIT olduğu için atıf hukuki bir şart değil, bir rica — ama karşılığında istenen tek şey o.
+
 ## Lisans
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya

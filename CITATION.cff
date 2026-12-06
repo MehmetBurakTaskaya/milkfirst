@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: 'Milkfirst: should the milk go into the coffee now, or just before you drink it?'
+message: 'If you use this work, please cite this repository.'
+type: software
+authors:
+  - family-names: Taşkaya
+    given-names: Mehmet Burak
+    orcid: 'https://orcid.org/0009-0002-0178-5199'
+repository-code: 'https://github.com/MehmetBurakTaskaya/milkfirst'
+url: 'https://mehmetburaktaskaya.github.io/milkfirst/'
+license: MIT
+date-released: 2026-11-29

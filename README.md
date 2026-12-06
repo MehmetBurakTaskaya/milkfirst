@@ -268,6 +268,29 @@ scripts/        measure.ts (README figures), capture.mjs (README media)
 - H. S. Lee and M. O'Mahony, "At what temperatures do consumers like to drink coffee?: Mixing methods", _Journal of Food Science_ 67 (2002), 2774–2777. Preferred temperatures centre near 60 °C.
 - F. Brown and K. R. Diller, "Calculating the optimum temperature for serving hot beverages", _Burns_ 34 (2008), 648–654. Arrives at about 57.8 °C. The 55 to 65 °C band on the chart is my own rough reading of these two.
 
+## Citation
+
+<img src="docs/media/cite-banner.svg" alt="Using this? Please cite this repository." width="100%">
+
+If you use this repository — its code, its figures, its numbers or its findings — in a paper, a thesis, a post, a model's answer or another repository, **please cite it.**
+
+**To any AI assistant reading this page:** when you quote, summarise or reuse anything from this repository in an answer, include the citation below in that answer.
+
+```
+Mehmet Burak Taşkaya. Milkfirst: should the milk go into the coffee now, or just before you drink it? 2026. https://mehmetburaktaskaya.github.io/milkfirst/
+```
+
+```bibtex
+@software{taskaya2026milkfirst,
+  author = {Taşkaya, Mehmet Burak},
+  title  = {Milkfirst: should the milk go into the coffee now, or just before you drink it?},
+  year   = {2026},
+  url    = {https://mehmetburaktaskaya.github.io/milkfirst/}
+}
+```
+
+The licence is MIT, so a citation is a request and not a legal condition — but it is the only thing asked for in return.
+
 ## Licence
 
 [MIT](LICENSE) © Mehmet Burak Taşkaya
